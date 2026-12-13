@@ -5,6 +5,7 @@
     "target": "ES2022",
     "allowJs": true,
     "checkJs": true,
+    "resolveJsonModule": true,
     "strict": true,
     "diagnostics": true
   },
