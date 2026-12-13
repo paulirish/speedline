@@ -23,9 +23,8 @@
     "performance"
   ],
   "dependencies": {
-    "@types/node": "*",
     "image-ssim": "^0.2.0",
-    "jpeg-js": "^0.4.1"
+    "jpeg-js": "^0.4.4"
   },
   "devDependencies": {
     "ava": "^0.19.1",
