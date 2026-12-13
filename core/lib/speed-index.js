@@ -140,22 +140,31 @@ function calculateVisualProgress(frames, opts) {
 }
 
 /**
- * @param {Frame} frame
- * @param {Frame} target
+ * @param {ReturnType<Frame['getParsedImage']>} frameImage
+ * @param {ReturnType<Frame['getParsedImage']>} targetImage
  * @return {number}
  */
-function calculateFrameSimilarity(frame, target) {
+function calculateImageSimilarity(frameImage, targetImage) {
 	const defaultImageConfig = {
 		// image-ssim uses this to interpret the arraybuffer NOT the desired channels to consider
 		// jpeg-js encodes each pixel with an alpha channel set to 0xFF, so 4 channel interpretation is required
 		channels: 4
 	};
 
-	const frameData = Object.assign(frame.getParsedImage(), defaultImageConfig);
-	const targetData = Object.assign(target.getParsedImage(), defaultImageConfig);
+	const frameData = Object.assign({}, frameImage, defaultImageConfig);
+	const targetData = Object.assign({}, targetImage, defaultImageConfig);
 
 	const diff = imageSSIM.compare(frameData, targetData);
 	return diff.ssim;
+}
+
+/**
+ * @param {Frame} frame
+ * @param {Frame} target
+ * @return {number}
+ */
+function calculateFrameSimilarity(frame, target) {
+	return calculateImageSimilarity(frame.getParsedImage(), target.getParsedImage());
 }
 
 /**
@@ -165,7 +174,8 @@ function calculateFrameSimilarity(frame, target) {
 function calculatePerceptualProgress(frames, opts) {
 	const initial = frames[0];
 	const target = frames[frames.length - 1];
-	const initialSimilarity = calculateFrameSimilarity(initial, target);
+	const targetData = target.getParsedImage();
+	const initialSimilarity = initial === target ? 1 : calculateImageSimilarity(initial.getParsedImage(), targetData);
 
 	/** @param {Frame} frame */
 	function getProgress(frame) {
@@ -173,7 +183,14 @@ function calculatePerceptualProgress(frames, opts) {
 			return frame.getPerceptualProgress();
 		}
 
-		const ssim = calculateFrameSimilarity(frame, target);
+		let ssim;
+		if (frame === target) {
+			ssim = 1;
+		} else if (frame === initial) {
+			ssim = initialSimilarity;
+		} else {
+			ssim = calculateImageSimilarity(frame.getParsedImage(), targetData);
+		}
 		return Math.max(100 * (ssim - initialSimilarity) / (1 - initialSimilarity), 0);
 	}
 

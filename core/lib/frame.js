@@ -186,8 +186,6 @@ function frame(imgBuff, ts) {
 	/** @type {?number} */
 	let _perceptualProgress = null;
 	let _isPerceptualProgressInterpolated = false;
-	/** @type {?ImageData} */
-	let _parsedImage = null;
 
 	return {
 		getHistogram: function () {
@@ -219,10 +217,7 @@ function frame(imgBuff, ts) {
 		},
 
 		getParsedImage: function () {
-			if (!_parsedImage) {
-				_parsedImage = jpeg.decode(imgBuff);
-			}
-			return _parsedImage;
+			return jpeg.decode(imgBuff);
 		},
 
 		getProgress: function () {

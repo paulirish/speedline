@@ -113,3 +113,11 @@ test('extract frames ignores events missing cat or snapshot', async () => {
 	]);
 	assert.equal(data.frames.length, 2);
 });
+
+test('getParsedImage does not retain decoded RGBA buffers on frame closures', () => {
+	const f = frame.create(DEFAULT_IMAGE, DEFAULT_TS);
+	const first = f.getParsedImage();
+	const second = f.getParsedImage();
+	assert.notEqual(first, second);
+	assert.equal(f.getHistogram(), f.getHistogram());
+});
