@@ -52,7 +52,7 @@ The repo is split into CLI and core. The core dependencies are duplicated in bot
 
 To install:
 ```sh
-yarn && yarn install-all
+pnpm install
 ```
 
 #### Releasing
@@ -60,7 +60,7 @@ yarn && yarn install-all
 Releasing both CLI and core via GitHub Actions Trusted Publishing:
 
 ```sh
-yarn version --no-git-tag-version # bump version in package.json
+pnpm version --no-git-tag-version <newversion> # bump version in package.json
 # update the version in core/package.json to match
 git commit --all -m "vX.Y.Z"
 git tag -a vX.Y.Z -m "vX.Y.Z"

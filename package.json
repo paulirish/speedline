@@ -14,6 +14,7 @@
   "engines": {
     "node": ">=22"
   },
+  "packageManager": "pnpm@12.21.0",
   "types": "core/speedline.d.ts",
   "files": [
     "cli.js",
@@ -25,10 +26,8 @@
     "lint": "oxlint",
     "typecheck": "tsc -p tsconfig.json",
     "test:cli": "node --test test/*.test.js",
-    "test:core": "cd core && yarn run test",
-    "test": "yarn run lint && yarn run typecheck && yarn run test:cli && yarn run test:core",
-    "install-all": "yarn install && cd core && yarn install",
-    "install-all:ci": "yarn install --frozen-lockfile --network-timeout 1000000 && cd core && yarn install --frozen-lockfile --network-timeout 1000000"
+    "test:core": "pnpm --dir core test",
+    "test": "pnpm run lint && pnpm run typecheck && pnpm run test:cli && pnpm run test:core"
   },
   "keywords": [
     "chrome",
