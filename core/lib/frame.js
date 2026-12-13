@@ -98,24 +98,34 @@ const screenshotTraceCategory = 'disabled-by-default-devtools.screenshot';
  * @param {string|Array<TraceEvent>|{traceEvents: Array<TraceEvent>}} timeline
  * @param {Options} [opts]
  */
-function extractFramesFromTimeline(timeline, opts) {
+async function extractFramesFromTimeline(timeline, opts) {
 	opts = opts || {};
-	/** @type {Array<TraceEvent>|{traceEvents: Array<TraceEvent>}} */
+	/** @type {unknown} */
 	let trace;
-	timeline = typeof timeline === 'string' ? fs.readFileSync(timeline, 'utf-8') : timeline;
+	const rawTimeline = typeof timeline === 'string' ? await fs.promises.readFile(timeline, 'utf-8') : timeline;
 	try {
-		trace = typeof timeline === 'string' ? JSON.parse(timeline) : timeline;
+		trace = typeof rawTimeline === 'string' ? JSON.parse(rawTimeline) : rawTimeline;
 	} catch (e) {
 		const message = e instanceof Error ? e.message : String(e);
-		throw new Error('Speedline: Invalid JSON' + message, {cause: e});
+		throw new Error('Speedline: Invalid JSON: ' + message, {cause: e});
 	}
-	/** @type {Array<TraceEvent>} */
-	const events = 'traceEvents' in trace ? trace.traceEvents : trace;
+
+	/** @type {Array<TraceEvent>|null} */
+	let events = null;
+	if (Array.isArray(trace)) {
+		events = trace;
+	} else if (trace && typeof trace === 'object' && 'traceEvents' in trace && Array.isArray(trace.traceEvents)) {
+		events = trace.traceEvents;
+	}
+
+	if (!events) {
+		throw new Error('Speedline: Invalid trace format');
+	}
 
 	let startTs = Number.MAX_VALUE;
 	let endTs = -Number.MAX_VALUE;
 	events.forEach(e => {
-		if (e.ts === 0) {
+		if (!e || typeof e.ts !== 'number' || e.ts === 0) {
 			return;
 		}
 
@@ -128,7 +138,9 @@ function extractFramesFromTimeline(timeline, opts) {
 
 	/** @type {?string} */
 	let lastFrame = null;
-	const rawScreenshots = events.filter(e => e.cat.includes(screenshotTraceCategory) && e.ts >= startTs * 1000);
+	const rawScreenshots = events.filter(
+		e => e && typeof e.cat === 'string' && e.cat.includes(screenshotTraceCategory) && typeof e.ts === 'number' && e.ts >= startTs * 1000
+	);
 	rawScreenshots.sort((a, b) => a.ts - b.ts);
 
 	/** @type {Array<Frame>} */
@@ -137,7 +149,7 @@ function extractFramesFromTimeline(timeline, opts) {
 		const base64img = evt.args && evt.args.snapshot;
 		const timestamp = evt.ts / 1000;
 
-		if (typeof base64img !== 'string' || base64img === lastFrame) {
+		if (typeof base64img !== 'string' || base64img.length === 0 || base64img === lastFrame) {
 			continue;
 		}
 
@@ -147,18 +159,17 @@ function extractFramesFromTimeline(timeline, opts) {
 	}
 
 	if (uniqueFrames.length === 0) {
-		return Promise.reject(new Error('No screenshots found in trace'));
+		throw new Error('No screenshots found in trace');
 	}
 	// add white frame to beginning of trace
 	const fakeWhiteFrame = frame(synthesizeWhiteFrame(uniqueFrames), startTs);
 	uniqueFrames.unshift(fakeWhiteFrame);
 
-	const data = {
+	return {
 		startTs,
 		endTs,
 		frames: uniqueFrames
 	};
-	return Promise.resolve(data);
 }
 
 /**

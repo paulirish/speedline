@@ -94,3 +94,22 @@ test('extract frames from timeline supports options', async () => {
 	assert.equal(Array.isArray(data.frames), true, 'Frames is not an array');
 	assert.equal(data.frames.length, 4, 'Frames were not filtered');
 });
+
+test('extract frames rejects cleanly on nonexistent file and invalid trace format', async () => {
+	await assert.rejects(() => frame.extractFramesFromTimeline(asset('does-not-exist.json')), {
+		code: 'ENOENT'
+	});
+	await assert.rejects(() => frame.extractFramesFromTimeline(null), /Invalid trace format/);
+	await assert.rejects(() => frame.extractFramesFromTimeline({traceEvents: []}), /No screenshots found/);
+});
+
+test('extract frames ignores events missing cat or snapshot', async () => {
+	const img = fs.readFileSync(asset('frameA.jpg')).toString('base64');
+	const data = await frame.extractFramesFromTimeline([
+		{ts: 1000},
+		{cat: 'disabled-by-default-devtools.screenshot', ts: 2000, args: {}},
+		{cat: 'disabled-by-default-devtools.screenshot', ts: 3000, args: {snapshot: ''}},
+		{cat: 'disabled-by-default-devtools.screenshot', ts: 4000, args: {snapshot: img}}
+	]);
+	assert.equal(data.frames.length, 2);
+});

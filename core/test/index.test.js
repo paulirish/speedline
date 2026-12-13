@@ -37,3 +37,7 @@ test('speedline return object should contain frames informations', async () => {
 	const results = await speedline(TIMELINE_PATH);
 	assert.equal(Array.isArray(results.frames), true);
 });
+
+test('speedline rejects on unrecognized include option', async () => {
+	await assert.rejects(() => speedline(TIMELINE_PATH, {include: 'bogus'}), /Unrecognized include option/);
+});
