@@ -2,24 +2,41 @@ name: CI
 
 on:
   push:
+    branches:
+      - master
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   test:
     strategy:
       matrix:
-        node: ['20', '22', '24']
+        node: ['22', '24']
     runs-on: ubuntu-latest
     name: node ${{ matrix.node }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Use Node.js ${{ matrix.node }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ matrix.node }}
 
-      - run: yarn install-all:ci
-      - run: yarn test
+      - name: Install dependencies
+        run: yarn install-all:ci
+
+      - name: Run tests
+        run: yarn test

@@ -6,19 +6,30 @@ on:
       - 'v*'
 
 permissions:
-  id-token: write # Required for OIDC provenance authentication
-  contents: read  # Required for repository checkout
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   verify:
+    name: Verify release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
+          package-manager-cache: false
 
       - name: Verify tag and package versions match
         run: |
@@ -37,29 +48,45 @@ jobs:
         run: yarn test
 
   publish-speedline:
+    name: Publish speedline
     needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write # Required for OIDC provenance authentication
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24 # npm v11.5.1+ (Node v24+) is required for Trusted Publishing
+          package-manager-cache: false
 
       - name: Publish speedline
         run: npm publish --provenance --access public --registry https://registry.npmjs.org/
 
   publish-speedline-core:
+    name: Publish speedline-core
     needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write # Required for OIDC provenance authentication
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24 # npm v11.5.1+ (Node v24+) is required for Trusted Publishing
+          package-manager-cache: false
 
       - name: Publish speedline-core
         working-directory: core
