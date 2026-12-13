@@ -183,6 +183,15 @@ function calculatePerceptualProgress(frames, opts) {
 			return frame.getPerceptualProgress();
 		}
 
+		if (initialSimilarity >= 1) {
+			if (frame === initial || frame === target) {
+				return 100;
+			}
+
+			const ssim = calculateImageSimilarity(frame.getParsedImage(), targetData);
+			return ssim >= 1 ? 100 : 0;
+		}
+
 		let ssim;
 		if (frame === target) {
 			ssim = 1;
@@ -217,20 +226,16 @@ function calculatePerceptualProgress(frames, opts) {
 
 /**
  * @param {Array<Frame>} frames
- * @param {{startTs: number}} data
- * @return {{firstPaintTs: number, visuallyCompleteTs: number, speedIndex?: number, perceptualSpeedIndex?: number}}
+ * @param {number} startTs
+ * @param {'getProgress'|'getPerceptualProgress'} getter
  */
-function calculateSpeedIndexes(frames, data) {
-	const hasVisualProgress = typeof frames[0].getProgress() === 'number';
-	const hasPerceptualProgress = typeof frames[0].getPerceptualProgress() === 'number';
-	const progressToUse = hasVisualProgress ? 'getProgress' : 'getPerceptualProgress';
-	const startTs = data.startTs;
+function calculateIndexForProgress(frames, startTs, getter) {
 	let visuallyCompleteTs = frames[frames.length - 1].getTimeStamp();
 	let firstPaintTs = frames[frames.length - 1].getTimeStamp();
 
 	// find first paint
 	for (let i = 0; i < frames.length; i++) {
-		if (frames[i][progressToUse]() > 0) {
+		if (frames[i][getter]() > 0) {
 			firstPaintTs = frames[i].getTimeStamp();
 			break;
 		}
@@ -238,39 +243,59 @@ function calculateSpeedIndexes(frames, data) {
 
 	// find visually complete
 	for (let i = 0; i < frames.length; i++) {
-		if (frames[i][progressToUse]() >= 100) {
+		if (frames[i][getter]() >= 100) {
 			visuallyCompleteTs = frames[i].getTimeStamp();
 			break;
 		}
 	}
 
 	let prevFrameTs = frames[0].getTimeStamp();
-	let prevProgress = frames[0].getProgress() / 100;
-	let prevPerceptualProgress = frames[0].getPerceptualProgress() / 100;
+	let prevProgress = frames[0][getter]() / 100;
 
 	// SI = firstPaint + sum(fP to VC){1-VC%}
 	//     github.com/pmdartus/speedline/issues/28#issuecomment-244127192
-	let speedIndex = firstPaintTs - startTs;
-	let perceptualSpeedIndex = firstPaintTs - startTs;
+	let index = firstPaintTs - startTs;
 
 	frames.forEach(function (frame) {
 		// skip frames from 0 to fP
 		if (frame.getTimeStamp() > firstPaintTs) {
 			const elapsed = frame.getTimeStamp() - prevFrameTs;
-			speedIndex += elapsed * (1 - prevProgress);
-			perceptualSpeedIndex += elapsed * (1 - prevPerceptualProgress);
+			index += elapsed * (1 - prevProgress);
 		}
 
 		prevFrameTs = frame.getTimeStamp();
-		prevProgress = frame.getProgress() / 100;
-		prevPerceptualProgress = frame.getPerceptualProgress() / 100;
+		prevProgress = frame[getter]() / 100;
 	});
 
 	return {
 		firstPaintTs,
 		visuallyCompleteTs,
-		speedIndex: hasVisualProgress ? speedIndex : undefined,
-		perceptualSpeedIndex: hasPerceptualProgress ? perceptualSpeedIndex : undefined
+		index
+	};
+}
+
+/**
+ * @param {Array<Frame>} frames
+ * @param {{startTs: number}} data
+ * @return {{firstPaintTs: number, visuallyCompleteTs: number, speedIndex?: number, perceptualSpeedIndex?: number}}
+ */
+function calculateSpeedIndexes(frames, data) {
+	const hasVisualProgress = typeof frames[0].getProgress() === 'number';
+	const hasPerceptualProgress = typeof frames[0].getPerceptualProgress() === 'number';
+
+	const visual = hasVisualProgress ? calculateIndexForProgress(frames, data.startTs, 'getProgress') : undefined;
+	const perceptual = hasPerceptualProgress ? calculateIndexForProgress(frames, data.startTs, 'getPerceptualProgress') : undefined;
+	const primary = visual || perceptual;
+
+	if (!primary) {
+		throw new Error('No visual or perceptual progress calculated');
+	}
+
+	return {
+		firstPaintTs: primary.firstPaintTs,
+		visuallyCompleteTs: primary.visuallyCompleteTs,
+		speedIndex: visual && visual.index,
+		perceptualSpeedIndex: perceptual && perceptual.index
 	};
 }
 
