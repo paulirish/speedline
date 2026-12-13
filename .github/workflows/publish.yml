@@ -10,7 +10,34 @@ permissions:
   contents: read  # Required for repository checkout
 
 jobs:
-  publish:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Verify tag and package versions match
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          ROOT_VERSION=$(node -p "require('./package.json').version")
+          CORE_VERSION=$(node -p "require('./core/package.json').version")
+          if [ "$TAG_VERSION" != "$ROOT_VERSION" ] || [ "$TAG_VERSION" != "$CORE_VERSION" ]; then
+            echo "Version mismatch: tag=$TAG_VERSION root=$ROOT_VERSION core=$CORE_VERSION" >&2
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: yarn install-all:ci
+
+      - name: Run tests
+        run: yarn test
+
+  publish-speedline:
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,16 +46,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24 # npm v11.5.1+ (Node v24+) is required for Trusted Publishing
-          registry-url: 'https://registry.npmjs.org'
-
-      - name: Install dependencies
-        run: yarn install-all:ci
-
-      - name: Run tests
-        run: yarn test
 
       - name: Publish speedline
         run: npm publish --provenance --access public --registry https://registry.npmjs.org/
+
+  publish-speedline-core:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24 # npm v11.5.1+ (Node v24+) is required for Trusted Publishing
 
       - name: Publish speedline-core
         working-directory: core

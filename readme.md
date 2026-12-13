@@ -60,8 +60,9 @@ yarn && yarn install-all
 Releasing both CLI and core via GitHub Actions Trusted Publishing:
 
 ```sh
-yarn version # and bump appropriately
-# update the version in core/package.json
-git commit --amend --all # to amend into the tagged commit
-git push && git push --tags
+yarn version --no-git-tag-version # bump version in package.json
+# update the version in core/package.json to match
+git commit --all -m "vX.Y.Z"
+git tag -a vX.Y.Z -m "vX.Y.Z"
+git push --follow-tags
 ```
