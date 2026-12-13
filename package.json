@@ -7,10 +7,12 @@
     "type": "git",
     "url": "git+https://github.com/paulirish/speedline.git"
   },
-  "bin": "cli.js",
+  "bin": {
+    "speedline": "cli.js"
+  },
   "main": "core/lib",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "types": "core/speedline.d.ts",
   "files": [
@@ -20,7 +22,7 @@
     "core/speedline.d.ts"
   ],
   "scripts": {
-    "lint": "eslint .",
+    "lint": "oxlint",
     "typecheck": "tsc -p tsconfig.json",
     "test:core": "cd core && yarn run test",
     "test": "yarn run lint && yarn run typecheck && yarn run test:core",
@@ -41,10 +43,9 @@
     "jpeg-js": "^0.4.4"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@types/jpeg-js": "^0.3.0",
     "@types/node": "^22.0.0",
-    "eslint": "^10.17.0",
+    "oxlint": "^1.97.0",
     "typescript": "^5.9.3"
   }
 }
