@@ -5,7 +5,7 @@ This is the core module for speedline, without any CLI dependencies. See [speedl
 ### Install
 
 ```bash
-$ npm install speedline
+$ npm install speedline-core
 ```
 
 ### Usage
