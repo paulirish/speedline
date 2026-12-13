@@ -69,27 +69,82 @@ function convertPixelsToHistogram(img) {
 	return histograms;
 }
 
-/** @param {Array<Frame>} frames */
-function synthesizeWhiteFrame(frames) {
-	const firstImageData = jpeg.decode(frames[0].getImage());
-	const width = firstImageData.width;
-	const height = firstImageData.height;
+/**
+ * @param {Frame} firstFrame
+ * @param {number} ts
+ * @return {Frame}
+ */
+function createWhiteFrame(firstFrame, ts) {
+	const {width, height} = firstFrame.getParsedImage();
+	/** @type {?Array<Array<number>>} */
+	let _histogram = null;
+	/** @type {?number} */
+	let _progress = null;
+	let _isProgressInterpolated = false;
+	/** @type {?number} */
+	let _perceptualProgress = null;
+	let _isPerceptualProgressInterpolated = false;
 
-	const frameData = Buffer.alloc(width * height * 4);
-	let i = 0;
-	while (i < frameData.length) {
-		frameData[i++] = 0xFF; // red
-		frameData[i++] = 0xFF; // green
-		frameData[i++] = 0xFF; // blue
-		frameData[i++] = 0xFF; // alpha - ignored in JPEGs
-	}
+	const createWhitePixels = () => Buffer.alloc(width * height * 4, 0xFF);
 
-	const jpegImageData = jpeg.encode({
-		data: frameData,
-		width: width,
-		height: height
-	});
-	return jpegImageData.data;
+	return {
+		getHistogram: function () {
+			if (!_histogram) {
+				_histogram = [
+					new Array(256).fill(0),
+					new Array(256).fill(0),
+					new Array(256).fill(0)
+				];
+			}
+			return _histogram;
+		},
+
+		getTimeStamp: function () {
+			return ts;
+		},
+
+		setProgress: function (progress, isInterpolated) {
+			_progress = progress;
+			_isProgressInterpolated = Boolean(isInterpolated);
+		},
+
+		setPerceptualProgress: function (progress, isInterpolated) {
+			_perceptualProgress = progress;
+			_isPerceptualProgressInterpolated = Boolean(isInterpolated);
+		},
+
+		getImage: function () {
+			return jpeg.encode({
+				data: createWhitePixels(),
+				width,
+				height
+			}).data;
+		},
+
+		getParsedImage: function () {
+			return {
+				width,
+				height,
+				data: createWhitePixels()
+			};
+		},
+
+		getProgress: function () {
+			return /** @type {number} */ (_progress);
+		},
+
+		isProgressInterpolated: function () {
+			return _isProgressInterpolated;
+		},
+
+		getPerceptualProgress: function () {
+			return /** @type {number} */ (_perceptualProgress);
+		},
+
+		isPerceptualProgressInterpolated: function () {
+			return _isPerceptualProgressInterpolated;
+		}
+	};
 }
 
 const screenshotTraceCategory = 'disabled-by-default-devtools.screenshot';
@@ -162,7 +217,7 @@ async function extractFramesFromTimeline(timeline, opts) {
 		throw new Error('No screenshots found in trace');
 	}
 	// add white frame to beginning of trace
-	const fakeWhiteFrame = frame(synthesizeWhiteFrame(uniqueFrames), startTs);
+	const fakeWhiteFrame = createWhiteFrame(uniqueFrames[0], startTs);
 	uniqueFrames.unshift(fakeWhiteFrame);
 
 	return {

@@ -126,3 +126,16 @@ test('getParsedImage does not retain decoded RGBA buffers on frame closures', ()
 	assert.notEqual(first, second);
 	assert.equal(f.getHistogram(), f.getHistogram());
 });
+
+test('synthesized white frame provides zeroed histogram and valid JPEG image', async () => {
+	const data = await frame.extractFramesFromTimeline(asset('progressive-app.json'));
+	const white = data.frames[0];
+	const hist = white.getHistogram();
+	assert.equal(hist.length, 3);
+	assert.equal(hist[0].reduce((a, b) => a + b, 0), 0);
+
+	const jpg = white.getImage();
+	assert.equal(Buffer.isBuffer(jpg), true);
+	assert.equal(jpg[0], 0xFF);
+	assert.equal(jpg[1], 0xD8);
+});
