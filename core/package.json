@@ -3,7 +3,11 @@
   "version": "1.4.3",
   "description": "Get the speed index from chrome dev tool timeline files",
   "license": "MIT",
-  "repository": "https://github.com/paulirish/speedline",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paulirish/speedline.git",
+    "directory": "core"
+  },
   "main": "lib",
   "engines": {
     "node": ">=20"

@@ -50,20 +50,18 @@ MIT © [Pierre-Marie Dartus](https://github.com/pmdartus)
 
 The repo is split into CLI and core. The core dependencies are duplicated in both package.json files. It is what it is.
 
-To install: 
+To install:
 ```sh
 yarn && yarn install-all
-````
+```
 
 #### Releasing
 
-Releasing both CLI and core:
+Releasing both CLI and core via GitHub Actions Trusted Publishing:
 
 ```sh
 yarn version # and bump appropriately
 # update the version in core/package.json
 git commit --amend --all # to amend into the tagged commit
-npm publish
-cd core && npm publish
-git push
+git push && git push --tags
 ```

@@ -1,0 +1,35 @@
+name: Publish Package
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  id-token: write # Required for OIDC provenance authentication
+  contents: read  # Required for repository checkout
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24 # npm v11.5.1+ (Node v24+) is required for Trusted Publishing
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: yarn install-all:ci
+
+      - name: Run tests
+        run: yarn test
+
+      - name: Publish speedline
+        run: npm publish --provenance --access public --registry https://registry.npmjs.org/
+
+      - name: Publish speedline-core
+        working-directory: core
+        run: npm publish --provenance --access public --registry https://registry.npmjs.org/

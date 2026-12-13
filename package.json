@@ -3,7 +3,10 @@
   "version": "1.4.3",
   "description": "Get the speed index from chrome dev tool timeline files. The CLI",
   "license": "MIT",
-  "repository": "paulirish/speedline",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paulirish/speedline.git"
+  },
   "bin": "cli.js",
   "main": "core/lib",
   "engines": {
