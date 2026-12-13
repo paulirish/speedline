@@ -45,3 +45,15 @@ test('speedline return object should contain frames informations', async () => {
 test('speedline rejects on unrecognized include option', async () => {
 	await assert.rejects(() => speedline(TIMELINE_PATH, {include: 'bogus'}), /Unrecognized include option/);
 });
+
+test('speedline return object exposes monotonic clock timestamps', async () => {
+	const results = await speedline(TIMELINE_PATH);
+	assert.deepEqual(Object.keys(results.timestamps).sort(), ['beginning', 'complete', 'end', 'first']);
+	assert.equal(results.timestamps.beginning, results.beginning);
+	assert.equal(results.timestamps.end, results.end);
+	assert.equal(Math.floor(results.timestamps.first - results.timestamps.beginning), results.first);
+	assert.equal(Math.floor(results.timestamps.complete - results.timestamps.beginning), results.complete);
+	assert.ok(results.timestamps.first > results.timestamps.beginning);
+	assert.ok(results.timestamps.complete >= results.timestamps.first);
+	assert.ok(results.timestamps.end >= results.timestamps.complete);
+});

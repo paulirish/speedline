@@ -54,6 +54,17 @@ declare namespace Speedline {
     complete: number;
     /** Timeline recording duration, in ms. */
     duration: number;
+    /** Monotonic clock timestamps (in ms) for key recording events. */
+    timestamps: {
+      /** Recording start timestamp. */
+      beginning: number;
+      /** Recording end timestamp. */
+      end: number;
+      /** First visual change timestamp. */
+      first: number;
+      /** Visually complete timestamp. */
+      complete: number;
+    };
 
     /** Array of all the frames extracted from the timeline. */
     frames: Array<{

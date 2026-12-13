@@ -33,6 +33,7 @@ Returns a (Promise) resolving with an object containing:
   * `first` (number) - duration before the first visual change in ms.
   * `complete` (number) - duration before the last visual change in ms.
   * `duration` (number) - timeline recording duration in ms.
+  * `timestamps` (object) - monotonic clock timestamps (in ms) for `beginning`, `end`, `first`, and `complete`.
   * `frames` ([Frame](#frame)[]) - array of all the frames extracted from the timeline.
 
 **`timeline` parameter**:

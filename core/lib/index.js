@@ -26,6 +26,12 @@ function calculateValues(frames, data) {
 		first,
 		complete,
 		duration,
+		timestamps: {
+			beginning: data.startTs,
+			end: data.endTs,
+			first: indexes.firstPaintTs,
+			complete: indexes.visuallyCompleteTs
+		},
 		speedIndex: indexes.speedIndex,
 		perceptualSpeedIndex: indexes.perceptualSpeedIndex
 	};
