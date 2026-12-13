@@ -99,6 +99,11 @@ test('extract frames rejects cleanly on nonexistent file and invalid trace forma
 	await assert.rejects(() => frame.extractFramesFromTimeline(asset('does-not-exist.json')), {
 		code: 'ENOENT'
 	});
+	await assert.rejects(() => frame.extractFramesFromTimeline(asset('Solid_black.jpg')), err => {
+		assert.match(err.message, /Invalid JSON/);
+		assert.ok(err.cause instanceof SyntaxError);
+		return true;
+	});
 	await assert.rejects(() => frame.extractFramesFromTimeline(null), /Invalid trace format/);
 	await assert.rejects(() => frame.extractFramesFromTimeline({traceEvents: []}), /No screenshots found/);
 });

@@ -84,7 +84,10 @@ function displayPretty(res) {
 	console.log(babar(perceptualProgress, {grid: 'grey'}));
 }
 
-/** @param {unknown} err */
+/**
+ * @param {unknown} err
+ * @return {never}
+ */
 function handleError(err) {
 	if (err instanceof Error) {
 		console.error(err.message);
@@ -111,7 +114,6 @@ try {
 	});
 } catch (err) {
 	handleError(err);
-	process.exit(1);
 }
 
 const {values: flags, positionals: input} = parsed;

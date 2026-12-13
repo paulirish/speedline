@@ -22,9 +22,13 @@ test('speedline return object should contain speed index', async () => {
 });
 
 test('speedline return object should only compute what is asked', async () => {
-	const results = await speedline(TIMELINE_PATH, {include: 'perceptualSpeedIndex'});
-	assert.equal(typeof results.speedIndex, 'undefined');
-	assert.equal(Math.floor(results.perceptualSpeedIndex), 1156);
+	const psiResults = await speedline(TIMELINE_PATH, {include: 'perceptualSpeedIndex'});
+	assert.equal(typeof psiResults.speedIndex, 'undefined');
+	assert.equal(Math.floor(psiResults.perceptualSpeedIndex), 1156);
+
+	const siResults = await speedline(TIMELINE_PATH, {include: 'speedIndex'});
+	assert.equal(Math.floor(siResults.speedIndex), 1134);
+	assert.equal(typeof siResults.perceptualSpeedIndex, 'undefined');
 });
 
 test('speedline can takes timeOrigin option and adjusts results', async () => {

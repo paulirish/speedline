@@ -31,7 +31,7 @@ declare namespace Speedline {
 
   interface TraceEvent {
     name?: string;
-    cat: string;
+    cat?: string;
     args?: {
       data?: {
         url?: string

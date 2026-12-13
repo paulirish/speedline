@@ -10,6 +10,12 @@
     "node": ">=20"
   },
   "types": "core/speedline.d.ts",
+  "files": [
+    "cli.js",
+    "core/lib",
+    "core/readme.md",
+    "core/speedline.d.ts"
+  ],
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",

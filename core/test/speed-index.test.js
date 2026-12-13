@@ -207,7 +207,7 @@ test('speed index starts summing from first paint', () => {
 });
 
 test('perceptual progress should be 100 when frames are identical', () => {
-	const imgBuff = fs.readFileSync(asset('grayscale.jpg'));
+	const imgBuff = fs.readFileSync(asset('frameWhite.jpg'));
 	const single = [frame.create(imgBuff, 0)];
 	speedIndex.calculatePerceptualProgress(single);
 	assert.equal(single[0].getPerceptualProgress(), 100);
@@ -216,6 +216,13 @@ test('perceptual progress should be 100 when frames are identical', () => {
 	speedIndex.calculatePerceptualProgress(pair);
 	assert.equal(pair[0].getPerceptualProgress(), 100);
 	assert.equal(pair[1].getPerceptualProgress(), 100);
+
+	const otherBuff = fs.readFileSync(asset('frameA.jpg'));
+	const flash = [frame.create(imgBuff, 0), frame.create(otherBuff, 500), frame.create(imgBuff, 1000)];
+	speedIndex.calculatePerceptualProgress(flash);
+	assert.equal(flash[0].getPerceptualProgress(), 100);
+	assert.equal(flash[1].getPerceptualProgress(), 0);
+	assert.equal(flash[2].getPerceptualProgress(), 100);
 });
 
 test('perceptualSpeedIndex uses perceptual firstPaint independently of visual progress', () => {
