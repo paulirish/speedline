@@ -2,18 +2,15 @@
   "compilerOptions": {
     "noEmit": true,
     "module": "commonjs",
-    "target": "ES2017",
+    "target": "ES2022",
     "allowJs": true,
     "checkJs": true,
     "strict": true,
-
-    "typeRoots": [
-      "@types",
-    ],
     "diagnostics": true
   },
   "include": [
     "./cli.js",
-    "core/lib/*.js"
-  ],
+    "core/lib/*.js",
+    "types/*.d.ts"
+  ]
 }

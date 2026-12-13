@@ -41,18 +41,18 @@ const Include = {
 /**
  * Retrieve speed index informations
  * @template {IncludeType} I
- * @param {string|Array<TraceEvent>} timeline
- * @param {import('../speedline').Options<I>} opts
+ * @param {string|Array<TraceEvent>|{traceEvents: Array<TraceEvent>}} timeline
+ * @param {import('../speedline').Options<I>} [opts]
  * @return {Promise<import('../speedline').Output<I>>}
  */
 module.exports = function (timeline, opts) {
 	const include = opts && opts.include || Include.All;
 	// Check for invalid `include` values
-	if (!Object.keys(Include).some(key => Include[key] === include)) {
+	if (include !== Include.All && include !== Include.SI && include !== Include.pSI) {
 		throw new Error(`Unrecognized include option: ${include}`);
 	}
 
-	return frame.extractFramesFromTimeline(timeline, opts).then(function (data) {
+	return frame.extractFramesFromTimeline(timeline, opts || {}).then(function (data) {
 		const frames = data.frames;
 
 		if (include === Include.All || include === Include.SI) {
@@ -63,6 +63,6 @@ module.exports = function (timeline, opts) {
 			speedIndex.calculatePerceptualProgress(frames, opts);
 		}
 
-		return calculateValues(frames, data);
+		return /** @type {import('../speedline').Output<I>} */ (calculateValues(frames, data));
 	});
 };

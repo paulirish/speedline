@@ -3,7 +3,10 @@
 /**
  * @param trace Trace file location or an array of traceEvents.
  */
-declare function Speedline<I extends Speedline.IncludeType = 'all'>(trace: string|Speedline.TraceEvent[], opts: Speedline.Options<I>): Promise<Speedline.Output<I>>;
+declare function Speedline<I extends Speedline.IncludeType = 'all'>(
+  trace: string | Speedline.TraceEvent[] | {traceEvents: Speedline.TraceEvent[]},
+  opts?: Speedline.Options<I>
+): Promise<Speedline.Output<I>>;
 
 declare namespace Speedline {
   type IncludeType = 'all' | 'speedIndex' | 'perceptualSpeedIndex';
@@ -27,17 +30,17 @@ declare namespace Speedline {
   }
 
   interface TraceEvent {
-    name: string;
+    name?: string;
     cat: string;
-    args: {
+    args?: {
       data?: {
         url?: string
       };
       snapshot?: string;
     };
-    tid: number;
+    tid?: number;
     ts: number;
-    dur: number;
+    dur?: number;
   }
 
   interface Output<I extends (IncludeType | 'unknown') = 'unknown'> {
@@ -63,8 +66,8 @@ declare namespace Speedline {
       getTimeStamp(): number;
       /** @return The frame content. */
       getImage(): Buffer;
-      setProgress(progress: number, isInterpolated: boolean): void;
-      setPerceptualProgress(progress: number, isInterpolated: boolean): void;
+      setProgress(progress: number, isInterpolated?: boolean): void;
+      setPerceptualProgress(progress: number, isInterpolated?: boolean): void;
       /** @return The frame visual progress. */
       getProgress(): number;
       /** @return The frame perceptual visual progress. */

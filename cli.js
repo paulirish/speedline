@@ -12,7 +12,7 @@ const OUTPUT_GREEN = '\x1b[32m';
 const OUTPUT_BOLD = '\x1b[1m';
 const OUTPUT_RESET = '\x1b[22m\x1b[39m';
 
-/** @param {speedIndex.Output<'all'|'speedIndex'|'perceptualSpeedIndex'>} res */
+/** @param {speedIndex.Output<'all'>} res */
 function display(res) {
 	const startTs = res.beginning;
 	const visualProgress = res.frames.map(frame => {

@@ -96,7 +96,7 @@ const screenshotTraceCategory = 'disabled-by-default-devtools.screenshot';
 
 /**
  * @param {string|Array<TraceEvent>|{traceEvents: Array<TraceEvent>}} timeline
- * @param {Options} opts
+ * @param {Options} [opts]
  */
 function extractFramesFromTimeline(timeline, opts) {
 	opts = opts || {};
@@ -106,10 +106,11 @@ function extractFramesFromTimeline(timeline, opts) {
 	try {
 		trace = typeof timeline === 'string' ? JSON.parse(timeline) : timeline;
 	} catch (e) {
-		throw new Error('Speedline: Invalid JSON' + e.message, {cause: e});
+		const message = e instanceof Error ? e.message : String(e);
+		throw new Error('Speedline: Invalid JSON' + message, {cause: e});
 	}
 	/** @type {Array<TraceEvent>} */
-	const events = trace.traceEvents || trace;
+	const events = 'traceEvents' in trace ? trace.traceEvents : trace;
 
 	let startTs = Number.MAX_VALUE;
 	let endTs = -Number.MAX_VALUE;
@@ -131,18 +132,19 @@ function extractFramesFromTimeline(timeline, opts) {
 	rawScreenshots.sort((a, b) => a.ts - b.ts);
 
 	/** @type {Array<Frame>} */
-	const uniqueFrames = rawScreenshots.map(function (evt) {
+	const uniqueFrames = [];
+	for (const evt of rawScreenshots) {
 		const base64img = evt.args && evt.args.snapshot;
 		const timestamp = evt.ts / 1000;
 
-		if (base64img === lastFrame) {
-			return null;
+		if (typeof base64img !== 'string' || base64img === lastFrame) {
+			continue;
 		}
 
 		lastFrame = base64img;
 		const imgBuff = Buffer.from(base64img, 'base64');
-		return frame(imgBuff, timestamp);
-	}).filter(Boolean);
+		uniqueFrames.push(frame(imgBuff, timestamp));
+	}
 
 	if (uniqueFrames.length === 0) {
 		return Promise.reject(new Error('No screenshots found in trace'));
@@ -169,12 +171,10 @@ function frame(imgBuff, ts) {
 	let _histogram = null;
 	/** @type {?number} */
 	let _progress = null;
-	/** @type {?boolean} */
-	let _isProgressInterpolated = null;
+	let _isProgressInterpolated = false;
 	/** @type {?number} */
 	let _perceptualProgress = null;
-	/** @type {?boolean} */
-	let _isPerceptualProgressInterpolated = null;
+	let _isPerceptualProgressInterpolated = false;
 	/** @type {?ImageData} */
 	let _parsedImage = null;
 
@@ -215,7 +215,7 @@ function frame(imgBuff, ts) {
 		},
 
 		getProgress: function () {
-			return _progress;
+			return /** @type {number} */ (_progress);
 		},
 
 		isProgressInterpolated: function () {
@@ -223,7 +223,7 @@ function frame(imgBuff, ts) {
 		},
 
 		getPerceptualProgress: function () {
-			return _perceptualProgress;
+			return /** @type {number} */ (_perceptualProgress);
 		},
 
 		isPerceptualProgressInterpolated: function () {
