@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 'use strict';
 
-var path = require('path');
-var meow = require('meow');
-var babar = require('babar');
-var loudRejection = require('loud-rejection');
+const path = require('path');
+const meow = require('meow');
+const babar = require('babar');
+const loudRejection = require('loud-rejection');
 
-var speedIndex = require('.');
+const speedIndex = require('.');
 
 const OUTPUT_GREEN = '\x1b[32m';
 const OUTPUT_BOLD = '\x1b[1m';
@@ -55,13 +55,13 @@ function displayPretty(res) {
 		`${bold('Histogram visual progress:')}`
 	].join('\n'));
 
-	var baseTs = res.frames[0].getTimeStamp();
+	const baseTs = res.frames[0].getTimeStamp();
 
-	var progress = res.frames.map(frame => [frame.getTimeStamp() - baseTs, frame.getProgress()]);
+	const progress = res.frames.map(frame => [frame.getTimeStamp() - baseTs, frame.getProgress()]);
 	console.log(babar(progress, {grid: 'grey'}));
 
 	console.log(bold('Histogram perceptual visual progress:'));
-	var perceptualProgress = res.frames.map(frame => [frame.getTimeStamp() - baseTs, frame.getPerceptualProgress()]);
+	const perceptualProgress = res.frames.map(frame => [frame.getTimeStamp() - baseTs, frame.getPerceptualProgress()]);
 	console.log(babar(perceptualProgress, {grid: 'grey'}));
 }
 
@@ -78,7 +78,7 @@ function handleError(err) {
 
 loudRejection();
 
-var cli = meow([
+const cli = meow([
 	'Usage',
 	'  $ speedline <timeline>',
 	'',
@@ -96,7 +96,7 @@ if (cli.input.length !== 1) {
 	handleError(err);
 }
 
-var filePath = path.resolve(process.cwd(), cli.input[0]);
+const filePath = path.resolve(process.cwd(), cli.input[0]);
 
 if (cli.flags.fast) {
 	console.warn('WARNING: using --fast may result in different metrics due to skipped frames');

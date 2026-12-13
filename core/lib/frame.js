@@ -84,7 +84,7 @@ function synthesizeWhiteFrame(frames) {
 		frameData[i++] = 0xFF; // alpha - ignored in JPEGs
 	}
 
-	var jpegImageData = jpeg.encode({
+	const jpegImageData = jpeg.encode({
 		data: frameData,
 		width: width,
 		height: height
@@ -106,10 +106,10 @@ function extractFramesFromTimeline(timeline, opts) {
 	try {
 		trace = typeof timeline === 'string' ? JSON.parse(timeline) : timeline;
 	} catch (e) {
-		throw new Error('Speedline: Invalid JSON' + e.message);
+		throw new Error('Speedline: Invalid JSON' + e.message, {cause: e});
 	}
 	/** @type {Array<TraceEvent>} */
-	let events = trace.traceEvents || trace;
+	const events = trace.traceEvents || trace;
 
 	let startTs = Number.MAX_VALUE;
 	let endTs = -Number.MAX_VALUE;

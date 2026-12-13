@@ -6,12 +6,10 @@
   "repository": "https://github.com/paulirish/speedline",
   "main": "lib",
   "engines": {
-    "node": ">=8.0"
+    "node": ">=20"
   },
   "scripts": {
-    "lint": "xo",
-    "unit": "ava",
-    "test": "yarn run lint && yarn run unit"
+    "test": "node --test test/*.test.js"
   },
   "types": "speedline.d.ts",
   "keywords": [
@@ -25,9 +23,5 @@
   "dependencies": {
     "image-ssim": "^0.2.0",
     "jpeg-js": "^0.4.4"
-  },
-  "devDependencies": {
-    "ava": "^0.19.1",
-    "xo": "^0.14.0"
   }
 }

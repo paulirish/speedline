@@ -2,29 +2,24 @@ name: CI
 
 on:
   push:
-    # branches: [master]
-  pull_request: # run on all PRs, not just PRs to a particular branch
+  pull_request:
 
 jobs:
-  basics:
+  test:
     strategy:
       matrix:
-        node: ['12', '14', '16', '17']
+        node: ['20', '22', '24']
     runs-on: ubuntu-latest
     name: node ${{ matrix.node }}
-    env:
-      LATEST_NODE: '17'
 
     steps:
-    - name: git clone
-      uses: actions/checkout@v2
-      with:
-        fetch-depth: 100
+      - name: Checkout
+        uses: actions/checkout@v4
 
-    - name: Use Node.js ${{ matrix.node }}
-      uses: actions/setup-node@v1
-      with:
-        node-version: ${{ matrix.node }}
+      - name: Use Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
 
-    - run: yarn install-all:ci
-    - run: yarn test
+      - run: yarn install-all:ci
+      - run: yarn test
